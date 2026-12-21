@@ -1,0 +1,149 @@
+{
+  "id": "kle-import",
+  "name": "KLE Keyboard Plate Importer",
+  "version": "0.1.0",
+  "min_host_version": "0.68.0",
+  "description": "Import Keyboard Layout Editor (KLE) JSON layouts directly into SolidCraft as parametric MX or Choc switch plates with stabilizer cutouts and corner mounting holes.",
+  "capabilities": [
+    "formats@0.2"
+  ],
+  "runtime": {
+    "module": "kle-import.wasm",
+    "commands": [],
+    "entries": [
+      {
+        "name": "import",
+        "kind": "importer",
+        "extensions": [
+          "kle",
+          "json"
+        ],
+        "label": "Keyboard Layout Editor (KLE)",
+        "input_schema": {
+          "type": "object",
+          "title": "KLE Keyboard Plate Import",
+          "x-solidcraft-field-order": "declared",
+          "x-solidcraft-sections": "collapsible",
+          "x-solidcraft-icon": "icons/kle-import.svg",
+          "properties": {
+            "switch_type": {
+              "type": "string",
+              "title": "Switch footprint",
+              "default": "mx",
+              "oneOf": [
+                {
+                  "const": "mx",
+                  "title": "Cherry MX (14 × 14 mm, 19.05 mm pitch)"
+                },
+                {
+                  "const": "choc",
+                  "title": "Kailh Choc v1 (13.8 × 13.8 mm, 18 × 17 mm pitch)"
+                }
+              ],
+              "description": "Switch cutout size and unit pitch."
+            },
+            "plate_thickness": {
+              "type": "number",
+              "title": "Plate thickness",
+              "default": 1.5,
+              "minimum": 0.8,
+              "maximum": 6.0,
+              "unit": "mm",
+              "description": "Switch plate thickness (1.5 mm standard for MX, 1.2 mm for Choc)."
+            },
+            "margin": {
+              "type": "number",
+              "title": "Outer margin",
+              "default": 6.0,
+              "minimum": 2.0,
+              "maximum": 30.0,
+              "unit": "mm",
+              "x-solidcraft-section": "Plate",
+              "description": "Margin added around the outer keycaps."
+            },
+            "corner_radius": {
+              "type": "number",
+              "title": "Corner radius",
+              "default": 3.0,
+              "minimum": 0.0,
+              "maximum": 15.0,
+              "unit": "mm",
+              "x-solidcraft-section": "Plate",
+              "description": "Outer plate corner radius (0 for sharp corners)."
+            },
+            "stabilizers": {
+              "type": "string",
+              "title": "Stabilizers (≥ 2U keys)",
+              "default": "cherry-pcb",
+              "oneOf": [
+                {
+                  "const": "cherry-pcb",
+                  "title": "Cherry PCB-mount cutouts"
+                },
+                {
+                  "const": "none",
+                  "title": "Switch cutout only"
+                }
+              ],
+              "x-solidcraft-section": "Cutouts",
+              "description": "Add stabilizer side slots for keys 2U or wider."
+            },
+            "cutout_tolerance": {
+              "type": "number",
+              "title": "Cutout clearance",
+              "default": 0.0,
+              "minimum": -0.3,
+              "maximum": 0.5,
+              "unit": "mm",
+              "x-solidcraft-section": "Cutouts",
+              "description": "Extra per-side clearance for 3D-printed plates (e.g. 0.1 mm)."
+            },
+            "mounting_holes": {
+              "type": "string",
+              "title": "Corner mounting holes",
+              "default": "m3",
+              "oneOf": [
+                {
+                  "const": "m3",
+                  "title": "M3 (3.2 mm)"
+                },
+                {
+                  "const": "m2",
+                  "title": "M2 (2.2 mm)"
+                },
+                {
+                  "const": "none",
+                  "title": "None"
+                }
+              ],
+              "x-solidcraft-section": "Mounting",
+              "description": "Add corner mounting holes inside the plate margin."
+            },
+            "origin": {
+              "type": "string",
+              "title": "Origin",
+              "default": "center",
+              "oneOf": [
+                {
+                  "const": "center",
+                  "title": "Center of plate"
+                },
+                {
+                  "const": "top-left",
+                  "title": "Top-left (0, 0)"
+                }
+              ],
+              "x-solidcraft-section": "Placement",
+              "description": "Where the imported plate sits in SolidCraft."
+            }
+          }
+        }
+      }
+    ],
+    "limits": {
+      "fuel": 5000000000,
+      "memory_mib": 64,
+      "deadline_ms": 15000
+    }
+  }
+}

@@ -1,0 +1,5 @@
+[
+  {"name": "Macropad with 2U Stabilizer"},
+  ["Esc", "Tab", "Backspace"],
+  [{"w": 2}, "Enter", "Fn"]
+]

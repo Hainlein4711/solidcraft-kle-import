@@ -1,0 +1,7 @@
+{
+  "entry": "import",
+  "file": "error-empty-layout.kle",
+  "expect": {
+    "error": "unsupported"
+  }
+}

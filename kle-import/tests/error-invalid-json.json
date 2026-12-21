@@ -1,0 +1,7 @@
+{
+  "entry": "import",
+  "file": "error-invalid-json.kle",
+  "expect": {
+    "error": "invalid_input"
+  }
+}

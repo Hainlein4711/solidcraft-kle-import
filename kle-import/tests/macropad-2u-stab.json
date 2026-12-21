@@ -1,0 +1,18 @@
+{
+  "entry": "import",
+  "file": "macropad-2u-stab.kle",
+  "params": {
+    "stabilizers": "cherry-pcb",
+    "cutout_tolerance": 0.1
+  },
+  "expect": {
+    "reply": {
+      "bodies": 1
+    },
+    "model": {
+      "total": {
+        "open_bodies_skipped": 0
+      }
+    }
+  }
+}

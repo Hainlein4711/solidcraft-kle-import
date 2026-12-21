@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "id": "kle-import",
+  "name": "KLE Keyboard Plate Importer",
+  "kind": "plugin",
+  "version": "0.1.0",
+  "licence": "Apache-2.0",
+  "min_app_version": "0.68.0",
+  "summary": "Open Keyboard Layout Editor (KLE) .kle or .json files directly in SolidCraft as Cherry MX or Kailh Choc switch plates with stabilizers and mounting holes.",
+  "description": "README.md",
+  "category": "importers",
+  "tags": [
+    "keyboard",
+    "mechanical-keyboard",
+    "kle",
+    "switch-plate",
+    "importer",
+    "3d-printing",
+    "laser-cutting",
+    "cnc"
+  ],
+  "permissions": [],
+  "files": [
+    {
+      "asset": "kle-import-0.1.0.zip",
+      "role": "package"
+    },
+    {
+      "path": "images/workshop-card.png",
+      "role": "image"
+    },
+    {
+      "path": "images/numpad-4x4.png",
+      "role": "image"
+    },
+    {
+      "path": "images/macropad-stab.png",
+      "role": "image"
+    }
+  ]
+}
