@@ -25,6 +25,10 @@ Open any `.kle` or `.json` layout from **File › Open** (or **File › Import**
 - **Cutouts:** `Stabilizers (≥ 2U keys)` (`Cherry PCB-mount cutouts` or `Switch cutout only`) and `Cutout clearance` for 3D-printer tolerances
 - **Mounting & Placement:** `M3` / `M2` / `None` corner mounting holes, centered or top-left origin
 
+## In SolidCraft
+
+![KLE Keyboard Plate Importer in SolidCraft](images/in-app.png)
+
 ## Previews
 
 | 4×4 Numpad (`1.5 mm` MX) | Macropad with 2U Cherry Stabilizer |
