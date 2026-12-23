@@ -1,7 +1,7 @@
 {
   "id": "kle-import",
   "name": "KLE Keyboard Plate Importer",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "min_host_version": "0.68.0",
   "description": "Import Keyboard Layout Editor (KLE) JSON layouts directly into SolidCraft as parametric MX or Choc switch plates with stabilizer cutouts and corner mounting holes.",
   "capabilities": [

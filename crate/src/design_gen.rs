@@ -264,6 +264,9 @@ pub fn build_design(layout: &KleLayout, opts: &ImportOptions) -> (String, Value)
             "id": 2,
             "name": "Plate",
             "suppressed": false,
+            // The cuts name this body in `participants`; without these it would be `Body1`.
+            "body_names": ["Plate"],
+            "requested_body_names": ["Plate"],
             "type": "extrude",
             "sketch": 1,
             "profiles": {"type": "drawn_material"},
@@ -411,4 +414,27 @@ pub fn build_design(layout: &KleLayout, opts: &ImportOptions) -> (String, Value)
     });
 
     (doc.to_string(), report)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::kle::parse_kle;
+
+    #[test]
+    fn every_cut_names_the_plate_body() {
+        // A wide key and a rotated one: box, sketch-extrude and cylinder cuts.
+        let layout = parse_kle(r#"[[{"w":2},"A"],[{"r":15,"rx":3,"ry":2},"B"]]"#).expect("valid KLE");
+        let (design, _) = build_design(&layout, &ImportOptions::default());
+        let design: Value = serde_json::from_str(&design).expect("valid design JSON");
+        let features = design["features"].as_array().expect("features");
+        assert_eq!(features[1]["body_names"], json!(["Plate"]));
+
+        let cuts: Vec<_> = features.iter().filter(|f| f["operation"] == "cut").collect();
+        // 2 switches, 2 stabilizer slots, 4 mounting holes.
+        assert_eq!(cuts.len(), 8);
+        for cut in cuts {
+            assert_eq!(cut["participants"], features[1]["body_names"], "{}", cut["name"]);
+        }
+    }
 }
