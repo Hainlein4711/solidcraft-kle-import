@@ -3,26 +3,28 @@
   "id": "kle-import",
   "name": "KLE Keyboard Plate Importer",
   "kind": "plugin",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "licence": "Apache-2.0",
   "min_app_version": "0.68.0",
-  "summary": "Open Keyboard Layout Editor (KLE) .kle or .json files directly in SolidCraft as Cherry MX or Kailh Choc switch plates with stabilizers and mounting holes.",
+  "summary": "Turn a Keyboard Layout Editor file (.kle or .json) into a switch plate: Cherry MX or Kailh Choc cut-outs, stabilizers and mounting holes.",
   "description": "README.md",
   "category": "importers",
   "tags": [
     "keyboard",
     "mechanical-keyboard",
     "kle",
+    "keyboard-layout-editor",
     "switch-plate",
+    "cherry-mx",
+    "choc",
     "importer",
-    "3d-printing",
     "laser-cutting",
-    "cnc"
+    "3d-printing"
   ],
   "permissions": [],
   "files": [
     {
-      "asset": "kle-import-0.1.1.zip",
+      "asset": "kle-import-0.1.2.zip",
       "role": "package"
     },
     {
@@ -36,6 +38,7 @@
     {
       "path": "images/macropad-stab.png",
       "role": "image"
-    }
+    },
+    { "path": "images/in-app.png", "role": "image" }
   ]
 }
