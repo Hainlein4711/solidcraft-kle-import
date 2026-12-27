@@ -25,6 +25,8 @@ Open any `.kle` or `.json` layout, either the file KLE downloads as JSON or the 
 - **Cutouts:** `Stabilizers (≥ 2U keys)` (`Cherry cutouts (MX datasheet)`, `Costar slots (3.3 × 14 mm)` or `Switch cutout only`) and `Cutout clearance` for 3D-printer tolerances
 - **Mounting & Placement:** `M3` / `M2` / `None` corner mounting holes, origin at the plate's center or bottom-left corner
 
+> **Cherry cutouts:** On keys of 3U or longer, the height of the narrow wire channel (4.6 mm) is an estimate from Cherry's drawing, which gives no size for it. The other sizes of the cutout are from the datasheet. The cutouts have not been test-printed yet, so print a small piece first.
+
 ## In SolidCraft
 
 ![KLE Keyboard Plate Importer in SolidCraft](images/in-app.png)
