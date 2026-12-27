@@ -22,9 +22,54 @@ pub enum KleError {
     Unsupported(String),
 }
 
+/// Turns KLE's "Raw data" text into JSON: it has no brackets around the rows and no quotes around
+/// the property names, as in `[{w:1.5},"Tab","Q"],`.
+fn raw_data_to_json(text: &str) -> String {
+    let mut out = String::with_capacity(text.len() + 64);
+    out.push('[');
+    let mut chars = text.chars().peekable();
+    while let Some(c) = chars.next() {
+        if c == '"' {
+            out.push(c);
+            while let Some(c) = chars.next() {
+                out.push(c);
+                if c == '\\' {
+                    out.extend(chars.next());
+                } else if c == '"' {
+                    break;
+                }
+            }
+        } else if c.is_ascii_alphabetic() || c == '_' {
+            let mut word = String::from(c);
+            while let Some(c) = chars.next_if(|c| c.is_ascii_alphanumeric() || *c == '_') {
+                word.push(c);
+            }
+            let mut rest = chars.clone();
+            if rest.find(|c| !c.is_whitespace()) == Some(':') {
+                out.push('"');
+                out.push_str(&word);
+                out.push('"');
+            } else {
+                out.push_str(&word);
+            }
+        } else {
+            out.push(c);
+        }
+    }
+    let rows = out.trim_end().trim_end_matches(',').len();
+    out.truncate(rows);
+    out.push(']');
+    out
+}
+
 pub fn parse_kle(text: &str) -> Result<KleLayout, KleError> {
-    let root: Value = serde_json::from_str(text)
-        .map_err(|e| KleError::InvalidInput(format!("invalid JSON: {e}")))?;
+    let text = text.trim_start_matches('\u{feff}');
+    // The downloaded file is JSON; the text in KLE's "Raw data" tab is not quite.
+    let root: Value = match serde_json::from_str(text) {
+        Ok(root) => root,
+        Err(e) => serde_json::from_str(&raw_data_to_json(text))
+            .map_err(|_| KleError::InvalidInput(format!("invalid JSON: {e}")))?,
+    };
 
     let rows = root
         .as_array()
@@ -163,6 +208,16 @@ mod tests {
         let zero = &layout.keys[9];
         assert!((zero.width_u - 2.0).abs() < 1e-6);
         assert!((zero.center_x_u - 1.0).abs() < 1e-6);
+    }
+
+    #[test]
+    fn reads_raw_data_from_the_kle_website() {
+        let raw = "\u{feff}{name:\"60%\"},\n[{a:7,w:1.5},\"Tab\",\"{x:1}\\n\\\"\"],\n[{r:15,rx:1,ry:2,d:true},\"A\",\"B\"],\n";
+        let layout = parse_kle(raw).expect("raw data");
+        assert_eq!(layout.keys.len(), 3);
+        assert_eq!(layout.skipped_decals, 1);
+        assert!((layout.keys[0].width_u - 1.5).abs() < 1e-9);
+        assert!((layout.keys[2].rot_deg - 15.0).abs() < 1e-9);
     }
 
     #[test]

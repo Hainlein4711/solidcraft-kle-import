@@ -201,15 +201,24 @@ fn push_rect_cut(
     }
 }
 
+/// How far each stabilizer stem sits from the middle of the key, by the key's length in units.
+/// Source: https://deskthority.net/wiki/Space_bar_dimensions; for 6U the symmetric variant.
+const STEM_OFFSETS: [(f64, f64); 10] = [
+    (8.0, 66.675),
+    (7.0, 57.15),
+    (6.5, 52.38),
+    (6.25, 50.0),
+    (6.0, 47.625),
+    (5.5, 42.8625),
+    (4.5, 34.671),
+    (4.0, 28.575),
+    (3.0, 19.05),
+    (2.0, 11.938),
+];
+
 fn stab_spacing_mm(key: &KleKey) -> Option<f64> {
     let span = if key.is_vertical_stab { key.height_u } else { key.width_u };
-    if span < 2.0 - 1e-6 {
-        None
-    } else if span >= 6.0 {
-        Some(50.0)
-    } else {
-        Some(11.938)
-    }
+    STEM_OFFSETS.iter().find(|(units, _)| span >= units - 1e-6).map(|(_, offset)| *offset)
 }
 
 pub fn build_design(layout: &KleLayout, opts: &ImportOptions) -> (String, Value) {
@@ -230,8 +239,11 @@ pub fn build_design(layout: &KleLayout, opts: &ImportOptions) -> (String, Value)
     for k in &layout.keys {
         let kx = k.center_x_u * pitch_x;
         let ky = -k.center_y_u * pitch_y;
-        let kw = k.width_u * pitch_x;
-        let kh = k.height_u * pitch_y;
+        // The box around the key as it is turned.
+        let (sin, cos) = k.rot_deg.to_radians().sin_cos();
+        let (w, h) = (k.width_u * pitch_x, k.height_u * pitch_y);
+        let kw = w * cos.abs() + h * sin.abs();
+        let kh = w * sin.abs() + h * cos.abs();
         min_x = min_x.min(kx - kw * 0.5);
         max_x = max_x.max(kx + kw * 0.5);
         min_y = min_y.min(ky - kh * 0.5);
@@ -420,6 +432,28 @@ pub fn build_design(layout: &KleLayout, opts: &ImportOptions) -> (String, Value)
 mod tests {
     use super::*;
     use crate::kle::parse_kle;
+
+    #[test]
+    fn stabilizers_follow_the_key_length() {
+        let offset = |w: f64| {
+            let layout = parse_kle(&format!(r#"[[{{"w":{w}}},"A"]]"#)).expect("valid KLE");
+            stab_spacing_mm(&layout.keys[0])
+        };
+        assert_eq!(offset(1.75), None);
+        assert_eq!(offset(2.75), Some(11.938));
+        assert_eq!(offset(3.0), Some(19.05));
+        assert_eq!(offset(6.25), Some(50.0));
+        assert_eq!(offset(7.0), Some(57.15));
+        assert_eq!(offset(10.0), Some(66.675));
+    }
+
+    #[test]
+    fn a_turned_key_stays_on_the_plate() {
+        let layout = parse_kle(r#"[[{"r":90,"w":4},"A"]]"#).expect("valid KLE");
+        let (_, report) = build_design(&layout, &ImportOptions::default());
+        assert_eq!(report["details"]["plate_width_mm"], json!(19.05 + 12.0));
+        assert_eq!(report["details"]["plate_height_mm"], json!(4.0 * 19.05 + 12.0));
+    }
 
     #[test]
     fn every_cut_names_the_plate_body() {
