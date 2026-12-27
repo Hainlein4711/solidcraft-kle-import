@@ -18,12 +18,12 @@ The plugin runs offline in a WebAssembly sandbox and requests no folder access o
 
 ## Usage (`kle-import.import`)
 
-Open any `.kle` or `.json` layout from **File › Open** (or **File › Import**) and choose **Keyboard Layout Editor (KLE)**:
+Open any `.kle` or `.json` layout, either the file KLE downloads as JSON or the text of its **Raw data** tab saved to a file, from **File › Open** (or **File › Import**) and choose **Keyboard Layout Editor (KLE)**:
 
 - **Switch footprint:** `Cherry MX (14 × 14 mm, 19.05 mm pitch)` or `Kailh Choc v1 (13.8 × 13.8 mm, 18 × 17 mm pitch)`
 - **Plate:** `Plate thickness` (`1.5 mm` default), `Outer margin`, and `Corner radius`
-- **Cutouts:** `Stabilizers (≥ 2U keys)` (`Cherry PCB-mount cutouts` or `Switch cutout only`) and `Cutout clearance` for 3D-printer tolerances
-- **Mounting & Placement:** `M3` / `M2` / `None` corner mounting holes, centered or top-left origin
+- **Cutouts:** `Stabilizers (≥ 2U keys)` (`Cherry cutouts (MX datasheet)`, `Costar slots (3.3 × 14 mm)` or `Switch cutout only`) and `Cutout clearance` for 3D-printer tolerances
+- **Mounting & Placement:** `M3` / `M2` / `None` corner mounting holes, origin at the plate's center or bottom-left corner
 
 ## In SolidCraft
 
@@ -31,7 +31,7 @@ Open any `.kle` or `.json` layout from **File › Open** (or **File › Import**
 
 ## Previews
 
-| 4×4 Numpad (`1.5 mm` MX) | Macropad with 2U Cherry Stabilizer |
+| 4×4 Numpad (`1.5 mm` MX) | Macropad with 2U Stabilizer |
 |---|---|
 | ![4x4 Numpad plate](images/numpad-4x4.png) | ![Macropad with stabilizer cutouts](images/macropad-stab.png) |
 

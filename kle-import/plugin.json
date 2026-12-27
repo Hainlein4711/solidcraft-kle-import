@@ -1,7 +1,7 @@
 {
   "id": "kle-import",
   "name": "KLE Keyboard Plate Importer",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "min_host_version": "0.68.0",
   "description": "Import Keyboard Layout Editor (KLE) JSON layouts directly into SolidCraft as parametric MX or Choc switch plates with stabilizer cutouts and corner mounting holes.",
   "capabilities": [
@@ -78,7 +78,11 @@
               "oneOf": [
                 {
                   "const": "cherry-pcb",
-                  "title": "Cherry PCB-mount cutouts"
+                  "title": "Cherry cutouts (MX datasheet)"
+                },
+                {
+                  "const": "costar",
+                  "title": "Costar slots (3.3 × 14 mm)"
                 },
                 {
                   "const": "none",
@@ -86,7 +90,7 @@
                 }
               ],
               "x-solidcraft-section": "Cutouts",
-              "description": "Add stabilizer side slots for keys 2U or wider."
+              "description": "Add stabilizer cutouts to keys 2U or longer. Cherry cutouts include the channel for the wire; Costar slots only fit Costar inserts."
             },
             "cutout_tolerance": {
               "type": "number",
@@ -130,11 +134,11 @@
                 },
                 {
                   "const": "top-left",
-                  "title": "Top-left (0, 0)"
+                  "title": "Bottom-left corner at (0, 0)"
                 }
               ],
               "x-solidcraft-section": "Placement",
-              "description": "Where the imported plate sits in SolidCraft."
+              "description": "Which point of the plate sits at the origin of the design."
             }
           }
         }

@@ -158,58 +158,121 @@ fn push_rect_cut(
             "name_kept_by": []
         }));
     } else {
-        let rad = rot_deg.to_radians();
         let hw = rw * 0.5;
         let hh = rh * 0.5;
-        let corners = [(-hw, -hh), (hw, -hh), (hw, hh), (-hw, hh)];
-        let mut pts = vec![json!({"id": "origin", "pos": [0.0, 0.0], "fixed": true})];
-        for (i, (lx, ly)) in corners.iter().enumerate() {
-            let rx = cx + lx * rad.cos() - ly * rad.sin();
-            let ry = cy + lx * rad.sin() + ly * rad.cos();
-            pts.push(json!({"id": format!("p{}", i + 1), "pos": [round6(rx), round6(ry)], "fixed": false}));
-        }
-        let curves = vec![
-            json!({"id": "l1", "type": "line", "a": 1, "b": 2, "construction": false}),
-            json!({"id": "l2", "type": "line", "a": 2, "b": 3, "construction": false}),
-            json!({"id": "l3", "type": "line", "a": 3, "b": 4, "construction": false}),
-            json!({"id": "l4", "type": "line", "a": 4, "b": 1, "construction": false}),
-        ];
-        let sk_id = *next_id;
-        *next_id += 1;
-        features.push(json!({
-            "id": sk_id,
-            "name": format!("{label}_sketch"),
-            "suppressed": false,
-            "type": "sketch",
-            "plane": {"type": "origin", "name": "XY"},
-            "sketch": {"points": pts, "curves": curves, "constraints": [], "counters": {"line": 4, "arc": 0, "circle": 0}}
-        }));
-        let ex_id = *next_id;
-        *next_id += 1;
-        features.push(json!({
-            "id": ex_id,
-            "name": label,
-            "suppressed": false,
-            "type": "extrude",
-            "sketch": sk_id,
-            "profiles": {"type": "drawn_material"},
-            "extent": {"distance": fmt(cut_h), "convention": "total_distance", "direction": "positive"},
-            "operation": "cut",
-            "participants": ["Plate"],
-            "name_kept_by": []
-        }));
+        let corners = [[-hw, -hh], [hw, -hh], [hw, hh], [-hw, hh]];
+        push_outline_cut(features, next_id, label, center, &corners, rot_deg, plate_thickness);
     }
 }
 
+/// Cuts the closed outline `corners`, given around `center` and turned by `rot_deg`.
+fn push_outline_cut(
+    features: &mut Vec<Value>,
+    next_id: &mut u64,
+    label: &str,
+    center: [f64; 2],
+    corners: &[[f64; 2]],
+    rot_deg: f64,
+    plate_thickness: f64,
+) {
+    let [cx, cy] = center;
+    let (sin, cos) = rot_deg.to_radians().sin_cos();
+    let count = corners.len();
+    let mut pts = vec![json!({"id": "origin", "pos": [0.0, 0.0], "fixed": true})];
+    let mut curves = Vec::with_capacity(count);
+    for (i, [lx, ly]) in corners.iter().enumerate() {
+        let x = cx + lx * cos - ly * sin;
+        let y = cy + lx * sin + ly * cos;
+        pts.push(json!({"id": format!("p{}", i + 1), "pos": [round6(x), round6(y)], "fixed": false}));
+        curves.push(json!({
+            "id": format!("l{}", i + 1), "type": "line", "a": i + 1, "b": (i + 1) % count + 1, "construction": false
+        }));
+    }
+    let sk_id = *next_id;
+    let ex_id = sk_id + 1;
+    *next_id += 2;
+    features.push(json!({
+        "id": sk_id,
+        "name": format!("{label}_sketch"),
+        "suppressed": false,
+        "type": "sketch",
+        "plane": {"type": "origin", "name": "XY"},
+        "sketch": {
+            "points": pts, "curves": curves, "constraints": [],
+            "counters": {"line": count, "arc": 0, "circle": 0}
+        }
+    }));
+    features.push(json!({
+        "id": ex_id,
+        "name": label,
+        "suppressed": false,
+        "type": "extrude",
+        "sketch": sk_id,
+        "profiles": {"type": "drawn_material"},
+        "extent": {"distance": fmt(plate_thickness + 1.0), "convention": "total_distance", "direction": "positive"},
+        "operation": "cut",
+        "participants": ["Plate"],
+        "name_kept_by": []
+    }));
+}
+
+/// The cutout for a Cherry stabilizer around the middle of its key, with `y` away from the typist.
+///
+/// The sizes are those of "Metal Frame Cutout Dimensions" in Cherry's MX Series datasheet, page
+/// 10-4 (https://media.digikey.com/pdf/Data%20Sheets/Cherry%20PDFs/MX%20Series.pdf), in inches. A
+/// housing's slot sits around each stem, and a channel for the wire joins the two slots through
+/// the switch cutout. `grow` is the clearance on every side.
+fn cherry_outline(stem: f64, grow: f64) -> Vec<[f64; 2]> {
+    const INCH: f64 = 25.4;
+    let out = |inches: f64| inches * INCH + grow;
+    let half = out(0.262 / 2.0);
+    let (top, bottom) = (out(0.484 - 0.26), -out(0.26));
+    let (tab, tab_bottom) = (out(0.12 / 2.0), -out(0.53 - 0.484 + 0.26));
+    let (notch, notch_top, notch_bottom) = (out(0.165), out(0.11 - 0.02), -out(0.02));
+    let (wire_top, wire_bottom) = if stem < 15.0 {
+        (out(0.484 - 0.26 - 0.032), -out(0.26 - 0.031))
+    } else {
+        // Drawn without a dimension: about a third of the slot's height, in the middle.
+        (2.3 + grow, -2.3 - grow)
+    };
+    let right = [
+        [stem - half, wire_bottom],
+        [stem - half, bottom],
+        [stem - tab, bottom],
+        [stem - tab, tab_bottom],
+        [stem + tab, tab_bottom],
+        [stem + tab, bottom],
+        [stem + half, bottom],
+        [stem + half, notch_bottom],
+        [stem + notch, notch_bottom],
+        [stem + notch, notch_top],
+        [stem + half, notch_top],
+        [stem + half, top],
+        [stem - half, top],
+        [stem - half, wire_top],
+    ];
+    let left = right.iter().rev().map(|[x, y]| [-x, *y]);
+    right.iter().copied().chain(left).collect()
+}
+
+/// How far each stabilizer stem sits from the middle of the key, by the key's length in units.
+/// Source: https://deskthority.net/wiki/Space_bar_dimensions; for 6U the symmetric variant.
+const STEM_OFFSETS: [(f64, f64); 10] = [
+    (8.0, 66.675),
+    (7.0, 57.15),
+    (6.5, 52.38),
+    (6.25, 50.0),
+    (6.0, 47.625),
+    (5.5, 42.8625),
+    (4.5, 34.671),
+    (4.0, 28.575),
+    (3.0, 19.05),
+    (2.0, 11.938),
+];
+
 fn stab_spacing_mm(key: &KleKey) -> Option<f64> {
     let span = if key.is_vertical_stab { key.height_u } else { key.width_u };
-    if span < 2.0 - 1e-6 {
-        None
-    } else if span >= 6.0 {
-        Some(50.0)
-    } else {
-        Some(11.938)
-    }
+    STEM_OFFSETS.iter().find(|(units, _)| span >= units - 1e-6).map(|(_, offset)| *offset)
 }
 
 pub fn build_design(layout: &KleLayout, opts: &ImportOptions) -> (String, Value) {
@@ -230,8 +293,11 @@ pub fn build_design(layout: &KleLayout, opts: &ImportOptions) -> (String, Value)
     for k in &layout.keys {
         let kx = k.center_x_u * pitch_x;
         let ky = -k.center_y_u * pitch_y;
-        let kw = k.width_u * pitch_x;
-        let kh = k.height_u * pitch_y;
+        // The box around the key as it is turned.
+        let (sin, cos) = k.rot_deg.to_radians().sin_cos();
+        let (w, h) = (k.width_u * pitch_x, k.height_u * pitch_y);
+        let kw = w * cos.abs() + h * sin.abs();
+        let kh = w * sin.abs() + h * cos.abs();
         min_x = min_x.min(kx - kw * 0.5);
         max_x = max_x.max(kx + kw * 0.5);
         min_y = min_y.min(ky - kh * 0.5);
@@ -295,10 +361,21 @@ pub fn build_design(layout: &KleLayout, opts: &ImportOptions) -> (String, Value)
             opts.plate_thickness,
         );
 
-        if opts.stabilizers == "cherry-pcb"
-            && let Some(off) = stab_spacing_mm(k)
-        {
-            stab_count += 1;
+        let stem = stab_spacing_mm(k).filter(|_| opts.stabilizers != "none");
+        stab_count += usize::from(stem.is_some());
+        if let Some(off) = stem.filter(|_| opts.stabilizers == "cherry-pcb") {
+            // On a tall key the wire side faces right.
+            let turn = if k.is_vertical_stab { rot + 90.0 } else { rot };
+            push_outline_cut(
+                &mut features,
+                &mut next_id,
+                &format!("Stab_{}", idx + 1),
+                [kx, ky],
+                &cherry_outline(off, opts.cutout_tolerance),
+                turn,
+                opts.plate_thickness,
+            );
+        } else if let Some(off) = stem {
             let stab_w = (3.3 + 2.0 * opts.cutout_tolerance).max(2.0);
             let stab_h = (14.0 + 2.0 * opts.cutout_tolerance).max(8.0);
             let rad = rot.to_radians();
@@ -422,6 +499,43 @@ mod tests {
     use crate::kle::parse_kle;
 
     #[test]
+    fn stabilizers_follow_the_key_length() {
+        let offset = |w: f64| {
+            let layout = parse_kle(&format!(r#"[[{{"w":{w}}},"A"]]"#)).expect("valid KLE");
+            stab_spacing_mm(&layout.keys[0])
+        };
+        assert_eq!(offset(1.75), None);
+        assert_eq!(offset(2.75), Some(11.938));
+        assert_eq!(offset(3.0), Some(19.05));
+        assert_eq!(offset(6.25), Some(50.0));
+        assert_eq!(offset(7.0), Some(57.15));
+        assert_eq!(offset(10.0), Some(66.675));
+    }
+
+    #[test]
+    fn cherry_cutouts_have_the_datasheet_sizes() {
+        let outline = cherry_outline(11.938, 0.0);
+        let range = |axis: usize| {
+            let values = outline.iter().map(|p| p[axis]);
+            (values.clone().fold(f64::INFINITY, f64::min), values.fold(f64::NEG_INFINITY, f64::max))
+        };
+        let (left, right) = range(0);
+        assert!((right - (11.938 + 0.165 * 25.4)).abs() < 1e-9 && (left + right).abs() < 1e-9);
+        let (bottom, top) = range(1);
+        // 0.53 inch high in all, and 0.26 inch from the middle to the lower edge of the slot.
+        assert!((top - bottom - 0.53 * 25.4).abs() < 1e-9);
+        assert!((top - 0.224 * 25.4).abs() < 1e-9);
+    }
+
+    #[test]
+    fn a_turned_key_stays_on_the_plate() {
+        let layout = parse_kle(r#"[[{"r":90,"w":4},"A"]]"#).expect("valid KLE");
+        let (_, report) = build_design(&layout, &ImportOptions::default());
+        assert_eq!(report["details"]["plate_width_mm"], json!(19.05 + 12.0));
+        assert_eq!(report["details"]["plate_height_mm"], json!(4.0 * 19.05 + 12.0));
+    }
+
+    #[test]
     fn every_cut_names_the_plate_body() {
         // A wide key and a rotated one: box, sketch-extrude and cylinder cuts.
         let layout = parse_kle(r#"[[{"w":2},"A"],[{"r":15,"rx":3,"ry":2},"B"]]"#).expect("valid KLE");
@@ -431,8 +545,8 @@ mod tests {
         assert_eq!(features[1]["body_names"], json!(["Plate"]));
 
         let cuts: Vec<_> = features.iter().filter(|f| f["operation"] == "cut").collect();
-        // 2 switches, 2 stabilizer slots, 4 mounting holes.
-        assert_eq!(cuts.len(), 8);
+        // 2 switches, 1 stabilizer, 4 mounting holes.
+        assert_eq!(cuts.len(), 7);
         for cut in cuts {
             assert_eq!(cut["participants"], features[1]["body_names"], "{}", cut["name"]);
         }

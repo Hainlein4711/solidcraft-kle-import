@@ -1,0 +1,21 @@
+{
+  "entry": "import",
+  "file": "ergodox-thumbs.kle",
+  "params": {
+    "margin": 6,
+    "corner_radius": 0,
+    "mounting_holes": "none"
+  },
+  "expect": {
+    "reply": {
+      "bodies": 1
+    },
+    "model": {
+      "body_count": 1,
+      "total": {
+        "open_bodies_skipped": 0,
+        "volume_mm3": 30849.105
+      }
+    }
+  }
+}

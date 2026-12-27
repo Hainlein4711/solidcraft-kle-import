@@ -2,7 +2,7 @@
   "entry": "import",
   "file": "macropad-2u-stab.kle",
   "params": {
-    "stabilizers": "cherry-pcb",
+    "stabilizers": "costar",
     "cutout_tolerance": 0.1
   },
   "expect": {
