@@ -22,7 +22,7 @@ Open any `.kle` or `.json` layout, either the file KLE downloads as JSON or the 
 
 - **Switch footprint:** `Cherry MX (14 × 14 mm, 19.05 mm pitch)` or `Kailh Choc v1 (13.8 × 13.8 mm, 18 × 17 mm pitch)`
 - **Plate:** `Plate thickness` (`1.5 mm` default), `Outer margin`, and `Corner radius`
-- **Cutouts:** `Stabilizers (≥ 2U keys)` (`Costar slots (3.3 × 14 mm)` or `Switch cutout only`) and `Cutout clearance` for 3D-printer tolerances
+- **Cutouts:** `Stabilizers (≥ 2U keys)` (`Cherry cutouts (MX datasheet)`, `Costar slots (3.3 × 14 mm)` or `Switch cutout only`) and `Cutout clearance` for 3D-printer tolerances
 - **Mounting & Placement:** `M3` / `M2` / `None` corner mounting holes, origin at the plate's center or bottom-left corner
 
 ## In SolidCraft

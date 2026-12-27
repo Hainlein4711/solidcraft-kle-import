@@ -78,6 +78,10 @@
               "oneOf": [
                 {
                   "const": "cherry-pcb",
+                  "title": "Cherry cutouts (MX datasheet)"
+                },
+                {
+                  "const": "costar",
                   "title": "Costar slots (3.3 × 14 mm)"
                 },
                 {
@@ -86,7 +90,7 @@
                 }
               ],
               "x-solidcraft-section": "Cutouts",
-              "description": "Add a slot for each stabilizer stem of keys 2U or longer. The slots fit Costar inserts; Cherry stabilizers need a larger cutout."
+              "description": "Add stabilizer cutouts to keys 2U or longer. Cherry cutouts include the channel for the wire; Costar slots only fit Costar inserts."
             },
             "cutout_tolerance": {
               "type": "number",
